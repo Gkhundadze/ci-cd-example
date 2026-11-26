@@ -1,0 +1,39 @@
+
+name: HTML CSS Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository code
+        uses: actions/checkout@v4
+
+      - name: Check required files
+        run: |
+          test -s index.html || {
+            echo "index.html is empty or missing"
+            exit 1
+          }
+
+          test -s style.css || {
+            echo "style.css is empty or missing"
+            exit 1
+          }
+
+      - name: Validate HTML
+        uses: Cyb3r-Jak3/html5validator-action@v7.2.0
+        with:
+          root: .
+
+      - name: Validate CSS
+        run: |
+          npm install --global stylelint stylelint-config-standard
+          echo '{"extends":"stylelint-config-standard"}' > .stylelintrc.json
+          stylelint "**/*.css"
